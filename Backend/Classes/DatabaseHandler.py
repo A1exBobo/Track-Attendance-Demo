@@ -1,42 +1,75 @@
+
 import sqlite3
 
+
 class DatabaseHandler:
-    def __init__(self,path_to_db):
+    def __init__(self, path_to_db):
         self.conn = sqlite3.connect(path_to_db)
 
     def CreateTable(self):
-            cursor = self.conn.cursor();
+        cursor = self.conn.cursor()
 
-            create_table = "CREATE TABLE IF NOT EXISTS GYMATTENDANCE(Data date);"
+        cursor.execute("""
+            CREATE TABLE IF NOT EXISTS GYMATTENDANCE (
+                Data TEXT PRIMARY KEY
+            );
+        """)
 
-            cursor.execute(create_table);
+        self.conn.commit()
 
-            self.conn.commit();
-    
+    def InsertDate(self, date):
+        cursor = self.conn.cursor()
 
-    def InsertDate(self,date):
-            cursor = self.conn.cursor();
+        cursor.execute("""
+            INSERT OR IGNORE INTO GYMATTENDANCE (Data)
+            VALUES (?);
+        """, (date,))
 
-            insert_query = f"INSERT INTO GYMATTENDANCE VALUES({date});"
-            print(insert_query)
-            cursor.execute(insert_query);
+        self.conn.commit()
 
-            self.conn.commit();
+    def DeleteRow(self, date):
+        cursor = self.conn.cursor()
 
-    def DeleteRow(self,date):
-            cursor = self.conn.cursor();
+        cursor.execute("""
+            DELETE FROM GYMATTENDANCE
+            WHERE Data = ?;
+        """, (date,))
 
-            delete_query = f"DELETE FROM GYMATTENDANCE WHERE Data = ({date});"
+        self.conn.commit()
 
-            cursor.execute(delete_query);
+    def GetAllDates(self):
+        cursor = self.conn.cursor()
 
-            self.conn.commit();
+        cursor.execute("""
+            SELECT Data
+            FROM GYMATTENDANCE
+            ORDER BY Data;
+        """)
+
+        return cursor.fetchall()
+
+    def GetAttendanceCount(self):
+        cursor = self.conn.cursor()
+
+        cursor.execute("""
+            SELECT COUNT(*)
+            FROM GYMATTENDANCE;
+        """)
+
+        return cursor.fetchone()[0]
+
+    def GetMonthlyAttendance(self):
+        cursor = self.conn.cursor()
+
+        cursor.execute("""
+            SELECT strftime('%Y-%m', Data) AS Month,
+                   COUNT(*) AS Total
+            FROM GYMATTENDANCE
+            GROUP BY Month
+            ORDER BY Month;
+        """)
+
+        return cursor.fetchall()
 
     def CloseDb(self):
-          self.conn.close()
-
-
-
-
-
-## SOURCE: https://www.sqlitetutorial.net/sqlite-python/creating-database/
+        self.conn.close()
