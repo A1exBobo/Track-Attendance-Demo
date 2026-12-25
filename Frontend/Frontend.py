@@ -31,6 +31,7 @@ cal = Calendar(
 
 cal.pack(pady=20)
 
+os.makedirs("../Backend/Data", exist_ok=True)  # creează folderul dacă lipsește
 db = DatabaseHandler("../Backend/Data/Database.sqlite")
 db.CreateTable()
 
